@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComCon — Sign In</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html, body { height: 100%; overflow: auto; }
+        body {
+            display: block;
+            background: radial-gradient(circle at 50% 0%, #eaf6ff 0%, #cfeaff 35%, #a9d8ff 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* decorative sky */
+        .sky-orbit {
+            position: absolute;
+            top: 50%; left: 50%;
+            border: 1px solid rgba(255,255,255,0.55);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        .sky-orbit.o1 { width: 900px; height: 900px; }
+        .sky-orbit.o2 { width: 1300px; height: 1300px; border-color: rgba(255,255,255,0.35); }
+        .sky-cloud {
+            position: absolute;
+            font-size: 2.4rem;
+            opacity: 0.85;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+        }
+        .cloud-bank {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 220px;
+            background: linear-gradient(to top, #ffffff 20%, rgba(255,255,255,0));
+            pointer-events: none;
+        }
+
+        .login-wrap {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 2;
+            width: 380px;
+            background: linear-gradient(180deg, #eaf6ff 0%, #ffffff 55%);
+            border-radius: 28px;
+            padding: 34px 30px 28px;
+            box-shadow: 0 30px 60px -15px rgba(30,58,138,0.25);
+            text-align: center;
+        }
+
+        .login-icon-badge {
+            width: 58px; height: 58px;
+            margin: 0 auto 18px;
+            border-radius: 16px;
+            background: #f4f7fb;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
+
+        .login-card h1 { font-size: 1.35rem; color: var(--text-white); margin-bottom: 8px; }
+        .login-sub { font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 26px; }
+
+        .login-field {
+            position: relative;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .login-field input {
+            width: 100%;
+            background: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: 14px;
+            padding: 14px 44px;
+            font-size: 0.88rem;
+            outline: none;
+            color: var(--text-main);
+            transition: border-color 0.15s;
+        }
+        .login-field input:focus { border-color: var(--accent-color); background: #fff; }
+        .login-field input.field-error { border-color: #ef4444; }
+        .login-field-icon {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); font-size: 0.95rem; pointer-events: none;
+        }
+        .login-field-toggle {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; cursor: pointer; color: var(--text-muted);
+            font-size: 0.95rem; padding: 4px;
+        }
+        .field-error-text {
+            font-size: 0.72rem; color: #ef4444; margin: 4px 2px 0; min-height: 14px;
+        }
+
+        .login-forgot {
+            display: block;
+            text-align: right;
+            font-size: 0.78rem;
+            color: var(--accent-color);
+            text-decoration: none;
+            margin: 2px 2px 18px;
+            cursor: pointer;
+            background: none; border: none; width: 100%;
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: #16171b;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s;
+        }
+        .login-submit:hover { transform: translateY(-1px); background: #000; }
+        .login-submit:active { transform: translateY(0); }
+
+        .login-divider {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.72rem; color: var(--text-muted);
+            margin: 22px 0 16px;
+        }
+        .login-divider::before, .login-divider::after {
+            content: ""; flex: 1; height: 1px;
+            background: repeating-linear-gradient(to right, var(--border-color) 0 4px, transparent 4px 8px);
+        }
+
+        .login-social-row { display: flex; gap: 10px; }
+        .login-social-btn {
+            flex: 1;
+            display: flex; align-items: center; justify-content: center;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+        }
+        .login-social-btn:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
+        .social-badge {
+            width: 22px; height: 22px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 800; color: #fff;
+        }
+        .social-badge.google { background: linear-gradient(135deg,#f9ab00,#4285f4 40%,#0f9d58 70%,#db4437); }
+        .social-badge.facebook { background: #1877f2; }
+        .social-badge.apple { background: #111827; }
+
+        .login-footnote {
+            margin-top: 18px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .login-footnote a { color: var(--accent-color); text-decoration: none; font-weight: 600; }
+
+        .demo-banner {
+            position: relative; z-index: 2;
+            max-width: 380px;
+            margin: 0 auto 14px;
+            font-size: 0.72rem;
+            text-align: center;
+            color: #1e3a8a;
+            background: rgba(255,255,255,0.6);
+            border-radius: 10px;
+            padding: 6px 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sky-orbit o1"></div>
+    <div class="sky-orbit o2"></div>
+    <span class="sky-cloud" style="top:12%; left:12%;">☁️</span>
+    <span class="sky-cloud" style="top:20%; right:14%; font-size:1.8rem;">☁️</span>
+    <span class="sky-cloud" style="top:8%; right:32%; font-size:1.4rem;">☁️</span>
+    <div class="cloud-bank"></div>
+
+    <div class="login-wrap">
+        <div>
+            <div class="demo-banner">🔒 Connected to your ComCon backend — accounts and passwords are real.</div>
+            <div class="login-card">
+                <div class="login-icon-badge">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 12h13" stroke="#111827" stroke-width="2" stroke-linecap="round"/><path d="M12 6l6 6-6 6" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 5v14" stroke="#111827" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+
+                <h1 id="login-heading">Sign in with email</h1>
+                <p class="login-sub">Find your Com &amp; Connect here — for gaming, movies, and everything in between.</p>
+
+                <form id="login-form" novalidate>
+                    <div class="login-field" id="username-field" style="display:none;">
+                        <span class="login-field-icon">👤</span>
+                        <input type="text" id="login-username" placeholder="Username" autocomplete="username">
+                    </div>
+                    <div class="field-error-text" id="username-error"></div>
+
+                    <div class="login-field">
+                        <span class="login-field-icon">✉️</span>
+                        <input type="email" id="login-email" placeholder="Email" autocomplete="email">
+                    </div>
+                    <div class="field-error-text" id="email-error"></div>
+
+                    <div class="login-field">
+                        <span class="login-field-icon">🔒</span>
+                        <input type="password" id="login-password" placeholder="Password" autocomplete="current-password">
+                        <button type="button" class="login-field-toggle" id="password-toggle" title="Show password">👁️</button>
+                    </div>
+                    <div class="field-error-text" id="password-error"></div>
+                    <div class="field-error-text" id="form-error" style="text-align:center;"></div>
+
+                    <button type="button" class="login-forgot" onclick="handleForgotPassword()">Forgot password?</button>
+
+                    <button type="submit" class="login-submit" id="login-submit-btn">Get Started</button>
+                </form>
+
+                <p class="login-footnote" style="margin-top:14px;">
+                    <span id="toggle-mode-text">Don't have an account?</span>
+                    <a href="#" id="toggle-mode-link">Create one</a>
+                </p>
+
+                <div class="login-divider">Or sign in with</div>
+
+                <div class="login-social-row">
+                    <button class="login-social-btn" title="Continue with Google" onclick="socialLogin('Google')"><span class="social-badge google">G</span></button>
+                    <button class="login-social-btn" title="Continue with Facebook" onclick="socialLogin('Facebook')"><span class="social-badge facebook">f</span></button>
+                    <button class="login-social-btn" title="Continue with Apple" onclick="socialLogin('Apple')"><span class="social-badge apple">A</span></button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ Update this after you deploy your backend (Step 2/3 in chat).
+        // While developing locally, this should match wherever `npm run dev` is running.
+        const API_BASE_URL = 'http://localhost:5001/api';
+
+        let mode = 'login'; // or 'signup'
+
+        function isValidEmail(value) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        }
+
+        const passwordInput = document.getElementById('login-password');
+        const passwordToggle = document.getElementById('password-toggle');
+        passwordToggle.addEventListener('click', () => {
+            const showing = passwordInput.type === 'text';
+            passwordInput.type = showing ? 'password' : 'text';
+            passwordToggle.textContent = showing ? '👁️' : '🙈';
+            passwordToggle.title = showing ? 'Show password' : 'Hide password';
+        });
+
+        function setFieldError(inputId, errorId, message) {
+            document.getElementById(inputId).classList.toggle('field-error', !!message);
+            document.getElementById(errorId).textContent = message || '';
+        }
+
+        function clearErrors() {
+            setFieldError('login-username', 'username-error', '');
+            setFieldError('login-email', 'email-error', '');
+            setFieldError('login-password', 'password-error', '');
+            document.getElementById('form-error').textContent = '';
+        }
+
+        // Toggle between Sign In and Create Account
+        document.getElementById('toggle-mode-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            mode = mode === 'login' ? 'signup' : 'login';
+            clearErrors();
+
+            const isSignup = mode === 'signup';
+            document.getElementById('username-field').style.display = isSignup ? 'block' : 'none';
+            document.getElementById('login-heading').textContent = isSignup ? 'Create your account' : 'Sign in with email';
+            document.getElementById('login-submit-btn').textContent = isSignup ? 'Create Account' : 'Get Started';
+            document.getElementById('toggle-mode-text').textContent = isSignup ? 'Already have an account?' : "Don't have an account?";
+            document.getElementById('toggle-mode-link').textContent = isSignup ? 'Sign in' : 'Create one';
+        });
+
+        function startRealSession(token, user) {
+            // Real token from the backend — this is what every future
+            // API call (chat, slots, etc.) will send as proof you're logged in.
+            localStorage.setItem('comcon_token', token);
+            localStorage.setItem('comcon_user', JSON.stringify(user));
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearErrors();
+
+            const username = document.getElementById('login-username').value.trim();
+            const email = document.getElementById('login-email').value.trim();
+            const password = passwordInput.value;
+            let valid = true;
+
+            if (mode === 'signup' && !username) {
+                setFieldError('login-username', 'username-error', 'Choose a username.');
+                valid = false;
+            }
+            if (!email) {
+                setFieldError('login-email', 'email-error', 'Email is required.');
+                valid = false;
+            } else if (!isValidEmail(email)) {
+                setFieldError('login-email', 'email-error', "That doesn't look like a valid email.");
+                valid = false;
+            }
+            if (!password) {
+                setFieldError('login-password', 'password-error', 'Password is required.');
+                valid = false;
+            } else if (password.length < 6) {
+                setFieldError('login-password', 'password-error', 'Use at least 6 characters.');
+                valid = false;
+            }
+            if (!valid) return;
+
+            const submitBtn = document.getElementById('login-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = mode === 'signup' ? 'Creating account…' : 'Signing in…';
+
+            try {
+                const endpoint = mode === 'signup' ? '/auth/signup' : '/auth/login';
+                const body = mode === 'signup' ? { username, email, password } : { email, password };
+
+                const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    document.getElementById('form-error').textContent = data.error || 'Something went wrong. Please try again.';
+                    return;
+                }
+
+                startRealSession(data.token, data.user);
+            } catch (err) {
+                document.getElementById('form-error').textContent =
+                    "Couldn't reach the server. Is your backend running?";
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = mode === 'signup' ? 'Create Account' : 'Get Started';
+            }
+        });
+
+        function handleForgotPassword() {
+            alert("Password reset isn't wired up yet — that's a future backend route (send a reset email, verify a token). For now, you'd need to reset it directly in the database.");
+        }
+
+        function socialLogin(provider) {
+            alert(`${provider} sign-in isn't connected to a real OAuth flow yet — that needs a separate setup (Google/Facebook/Apple developer console + OAuth routes on the backend). Use email sign-in for now.`);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComCon - Connect in Real World</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- DISCORD-STYLE TOP HEADER -->
+    <header class="app-header">
+        <div class="header-left">
+            <button id="menu-toggle-btn" class="icon-btn" title="Toggle Sidebar">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="logo-container">
+                <div class="logo-badge">👥</div>
+                <span class="logo-text">COMCON</span>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="Search communities, slots, or friends...">
+            </div>
+        </div>
+
+        <div class="header-right">
+            <button class="icon-btn" title="Shop" onclick="openShop()">🏪</button>
+
+            <div class="profile-dropdown-container">
+                <button class="icon-btn" id="inbox-btn" title="Inbox">✉️<span class="badge-dot" id="inbox-badge"></span></button>
+                <div class="dropdown-menu notif-menu hidden" id="inbox-menu">
+                    <div class="notif-header">Notifications</div>
+                    <div class="notif-item"><span class="notif-icon">🎮</span><div><div class="notif-text"><strong>BGMI Squad</strong> has 1 open slot</div><div class="notif-time">5m ago</div></div></div>
+                    <div class="notif-item"><span class="notif-icon">👑</span><div><div class="notif-text">You were promoted in <strong>ComCon</strong></div><div class="notif-time">1h ago</div></div></div>
+                    <div class="notif-item"><span class="notif-icon">🤙</span><div><div class="notif-text"><strong>dude</strong> sent you a message</div><div class="notif-time">Yesterday</div></div></div>
+                </div>
+            </div>
+
+            <button class="icon-btn" id="help-btn" title="Help" onclick="openHelpViaComi()">❓</button>
+
+            <div class="profile-dropdown-container">
+                <button class="icon-btn" id="profile-btn" title="Account">👤</button>
+                <div class="dropdown-menu hidden" id="profile-menu">
+                    <a href="#" onclick="event.preventDefault(); openMyProfile();">👤 My Profile</a>
+                    <a href="#" onclick="event.preventDefault(); openSettings();">⚙️ Settings</a>
+                    <a href="#" class="logout-link" onclick="event.preventDefault(); logOut();">🚪 Log Out</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="app-container">
+        
+        <!-- DISCORD-STYLE SERVER SIDEBAR -->
+        <aside class="app-sidebar" id="app-sidebar">
+            <button class="sidebar-item active" data-view="home" title="Home" onclick="goHome()">
+                <span class="sidebar-icon">🏠</span>
+                <span class="sidebar-label">Home</span>
+            </button>
+
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-group-title">Your Community</div>
+
+            <!-- Communities render here dynamically from the backend — see loadCommunities() in app.js -->
+
+            <!-- Curved Square Plus Button to Create Community -->
+            <button class="sidebar-item create-community-btn" onclick="openCreateModal()" title="Create Community">
+                <div class="curved-square-plus">+</div>
+                <span class="sidebar-label">New Community</span>
+            </button>
+
+            <div class="sidebar-divider"></div>
+
+            <!-- Global Friends List -->
+            <button class="sidebar-item" onclick="showGlobalFriends()" title="Friends">
+                <span class="sidebar-icon">❤️</span>
+                <span class="sidebar-label">Friends</span>
+            </button>
+        </aside>
+
+
+        <!-- INSTAGRAM-STYLE TRANSITION VIEW AREA -->
+        <main class="app-content">
+            
+            <!-- VIEW 1: HOME DISCOVERY -->
+            <section id="home-view" class="view-section active-view">
+                <div class="hero-banner" id="hero-banner">
+                    <div class="hero-glow g1"></div>
+                    <div class="hero-glow g2"></div>
+
+                    <div class="hero-scene" id="hero-scene" aria-hidden="true"></div>
+
+                    <div class="hero-orbit" aria-hidden="true">
+                        <span class="orbit-dot" style="--i:0"></span>
+                        <span class="orbit-dot" style="--i:1"></span>
+                        <span class="orbit-dot" style="--i:2"></span>
+                        <span class="orbit-dot" style="--i:3"></span>
+                        <span class="orbit-dot" style="--i:4"></span>
+                    </div>
+
+                    <div class="hero-content">
+                        <p class="hero-eyebrow"><span class="live-dot"></span> <span id="online-count-num">—</span> members active right now</p>
+                        <h1>Welcome to ComCon</h1>
+                        <p>Connect in the real world through supreme leader managed groups.</p>
+                        <div class="hero-actions">
+                            <button class="hero-cta-primary" onclick="document.getElementById('home-communities-grid').scrollIntoView({behavior:'smooth'})">Explore communities</button>
+                            <button class="hero-cta-secondary" onclick="openCreateModal()">+ Start your own</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="communities-grid" id="home-communities-grid"><!-- rendered by loadCommunities() --></div>
+            </section>
+
+            <!-- VIEW 2: GROUP WORKSPACE -->
+            <section id="group-view" class="view-section">
+                <!-- Back Navigation Button -->
+                <button class="back-nav-btn" onclick="goBack()">
+                    &larr; Back
+                </button>
+
+                <div class="group-layout-grid">
+                    
+                    <!-- Discord Sub-Sidebar Channels -->
+                    <div class="group-sub-sidebar">
+                        <div class="server-header-box">
+                            <img id="admin-group-avatar" src="" class="server-avatar-img" alt="Logo">
+                            <div class="server-name-header" id="server-title-header">ComCon</div>
+                        </div>
+                        <div class="channel-category">Channels</div>
+                        <button class="sub-nav-item active" onclick="switchChannel('chats', this)">
+                            <span>💬 Chats</span>
+                        </button>
+                        <button class="sub-nav-item" onclick="switchChannel('gameslots', this)">
+                            <span>🎮 Slots</span>
+                        </button>
+                        <button class="sub-nav-item" onclick="switchChannel('friends', this)">
+                            <span>👥 Friends</span>
+                        </button>
+                    </div>
+
+                    <!-- Center Content Area -->
+                    <div class="group-center-feed">
+                        
+                        <!-- CHANNEL A: CHATS -->
+                        <div id="channel-chats" class="channel-content active-channel">
+                            <div class="feed-header-bar">
+                                <h3># chats & updates</h3>
+                                <button class="call-group-btn" onclick="triggerGroupCall()">📞 Make Group Call</button>
+                            </div>
+                            <div class="chat-messages-container">
+                                <div class="chat-row-msg them">
+                                    <span class="chat-avatar">🤙</span>
+                                    <div class="chat-message-bubble">
+                                        <div class="chat-user">dude <span class="chat-user-tag">· your first friend on ComCon</span></div>
+                                        <div class="chat-text">Hey hey! Hope you find your community or friends you're looking for 🙌</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-input-container">
+                                <input type="text" placeholder="Type message..." id="chat-input">
+                                <div class="comoji-picker-anchor">
+                                    <button class="chat-action-btn" onclick="toggleComojiPicker()" title="Comoji">😊</button>
+                                    <div class="comoji-picker hidden" id="comoji-picker"><!-- rendered by renderComojiPicker() --></div>
+                                </div>
+                                <button class="chat-action-btn send-btn" onclick="sendChatMessage()" title="Send">➤</button>
+                            </div>
+                        </div>
+
+                        <!-- CHANNEL B: GAME SLOTS -->
+                        <div id="channel-gameslots" class="channel-content">
+                            <div class="feed-header-bar">
+                                <h3># slots</h3>
+                                <button class="call-group-btn" onclick="openNewSlotPrompt()">+ New Slot</button>
+                            </div>
+                            <div class="slots-container" id="dynamic-slots-list"><!-- rendered by renderSlots() --></div>
+                        </div>
+
+                        <!-- CHANNEL C: FRIENDS -->
+                        <div id="channel-friends" class="channel-content">
+                            <div class="feed-header-bar">
+                                <h3># community-friends</h3>
+                            </div>
+                            <div class="friends-list" id="friends-list-container"><!-- rendered by renderFriends() --></div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Panel -->
+                    <div class="group-right-panel">
+                        <div class="panel-box">
+                            <h4>Community</h4>
+                            <p class="shop-desc">See who's here — role controls only show up for the Supreme Leader.</p>
+                            <button class="buy-avatar-btn" onclick="openMembersModal()">👥 Members (<span id="members-count">0</span>)</button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- VIEW 3: GLOBAL FRIENDS LIST -->
+            <section id="friends-view" class="view-section">
+                <button class="back-nav-btn" onclick="goBack()">&larr; Back</button>
+                <h2 class="friends-view-title">All Friends</h2>
+                <p class="friends-view-sub">Everyone you've connected with, across every community.</p>
+                <div class="global-friends-list" id="global-friends-list"><!-- rendered by renderGlobalFriends() --></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- CREATE COMMUNITY MODAL -->
+    <div id="create-community-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3>Create New Community</h3>
+            <div class="form-group">
+                <label>Community Name</label>
+                <input type="text" id="new-community-name" placeholder="e.g. Night Owls Club">
+            </div>
+            <div class="form-group">
+                <label>Community Image URL</label>
+                <input type="text" id="new-community-img" placeholder="https://image-link.com">
+            </div>
+            <div class="form-group">
+                <label>How to Join Group?</label>
+                <select id="new-community-join-type">
+                    <option value="auto">1. Request Accepted Automatically</option>
+                    <option value="manual">2. Request Accept Manually (Supreme Leader Approval)</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="action-sm-btn" onclick="closeCreateModal()">Cancel</button>
+                <button class="buy-avatar-btn" onclick="submitCreateCommunity()">Create Your Com</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHOP MODAL — face-moji items -->
+    <div id="shop-modal" class="modal-overlay hidden">
+        <div class="modal-box shop-modal-box">
+            <div class="modal-box-header">
+                <h3>🏪 Face-moji Shop</h3>
+                <button class="action-sm-btn" onclick="closeShop()">✕</button>
+            </div>
+
+            <div class="shop-tabs">
+                <button class="shop-tab active" data-tab="characters" onclick="switchShopTab('characters', this)">🐾 Characters</button>
+                <button class="shop-tab" data-tab="outfits" onclick="switchShopTab('outfits', this)">👕 Outfits</button>
+                <button class="shop-tab" data-tab="glasses" onclick="switchShopTab('glasses', this)">👓 Glasses</button>
+            </div>
+
+            <div class="shop-grid" id="shop-grid"><!-- rendered by renderShopItems() --></div>
+
+            <div class="modal-actions">
+                <span class="shop-selection-preview" id="shop-selection-preview"></span>
+                <button class="buy-avatar-btn" onclick="saveFaceMoji()">Save Face-moji</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MY PROFILE CARD -->
+    <div id="profile-modal" class="modal-overlay hidden">
+        <div class="profile-card-box">
+            <button class="action-sm-btn profile-card-close" onclick="closeMyProfile()">✕</button>
+            <div class="profile-card-banner"></div>
+            <div class="profile-card-avatar-wrap">
+                <div class="profile-modal-avatar" id="profile-modal-avatar">🐼</div>
+                <span class="profile-status-dot" id="profile-status-dot"></span>
+            </div>
+            <div class="profile-card-activity" id="profile-card-activity">💬 Exploring ComCon...</div>
+
+            <div class="profile-card-body">
+                <div class="profile-card-name-row">
+                    <span class="profile-modal-name" id="profile-modal-name">You</span>
+                    <button class="copy-username-btn" title="Copy username" onclick="copyUsername()">📋</button>
+                </div>
+                <div class="profile-card-handle" id="profile-card-handle">@you</div>
+
+                <div class="profile-amp-box">
+                    <button class="amp-btn locked" onclick="closeMyProfile(); openSettings(); switchSettingsSection('premium');">✨ ComCon+ <span class="soon-badge">Soon</span></button>
+                    <button class="amp-btn" onclick="closeMyProfile(); openShop();">🏪 Shop</button>
+                </div>
+
+                <button class="profile-card-row" onclick="closeMyProfile(); openSettings(); switchSettingsSection('account');">
+                    <span>✏️ Edit Profile</span><span class="row-arrow">›</span>
+                </button>
+
+                <button class="profile-card-row" id="profile-status-row" onclick="toggleStatusExpand()">
+                    <span><span class="status-dot-inline" id="status-dot-inline"></span><span id="profile-status-label">Online</span></span>
+                    <span class="row-arrow">›</span>
+                </button>
+                <div class="profile-status-options hidden" id="profile-status-options">
+                    <button type="button" onclick="setProfileStatus('online')">🟢 Online</button>
+                    <button type="button" onclick="setProfileStatus('offline')">⚫ Offline (vigilant)</button>
+                </div>
+
+                <button class="profile-card-row" onclick="alert('Switching between multiple accounts isn\'t available yet — one account per login for now.')">
+                    <span>🔄 Switch Accounts</span><span class="row-arrow">›</span>
+                </button>
+
+                <div class="profile-modal-stats">
+                    <div><strong id="profile-stat-communities">1</strong><span>Communities</span></div>
+                    <div><strong id="profile-stat-friends">1</strong><span>Friends</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-box settings-modal-box">
+            <button class="action-sm-btn settings-close-btn" onclick="closeSettings()">✕</button>
+
+            <div class="settings-layout">
+                <nav class="settings-nav">
+                    <div class="settings-nav-group">
+                        <button class="settings-nav-item active" data-section="account" onclick="switchSettingsSection('account')">👤 Account</button>
+                        <button class="settings-nav-item" data-section="privacy" onclick="switchSettingsSection('privacy')">🛡️ Data &amp; Privacy</button>
+                        <button class="settings-nav-item" data-section="messaging" onclick="switchSettingsSection('messaging')">💬 Messaging Permissions</button>
+                        <button class="settings-nav-item" data-section="notifications" onclick="switchSettingsSection('notifications')">🔔 Notifications</button>
+                    </div>
+
+                    <div class="settings-nav-group">
+                        <div class="settings-nav-label">ComCon+</div>
+                        <button class="settings-nav-item settings-nav-locked" data-section="premium" onclick="switchSettingsSection('premium')">✨ Premium <span class="soon-badge">Soon</span></button>
+                    </div>
+
+                    <div class="settings-nav-group">
+                        <div class="settings-nav-label">Customization</div>
+                        <button class="settings-nav-item" data-section="appearance" onclick="switchSettingsSection('appearance')">🎨 Appearance</button>
+                        <button class="settings-nav-item" data-section="accessibility" onclick="switchSettingsSection('accessibility')">♿ Accessibility</button>
+                        <button class="settings-nav-item" data-section="system" onclick="switchSettingsSection('system')">🖥️ System</button>
+                        <button class="settings-nav-item" data-section="language" onclick="switchSettingsSection('language')">🌐 Language &amp; Time</button>
+                    </div>
+                </nav>
+
+                <div class="settings-content">
+
+                    <!-- ACCOUNT -->
+                    <div class="settings-panel active" id="settings-panel-account">
+                        <h3>Account</h3>
+                        <p class="settings-panel-sub">Your basic profile info.</p>
+
+                        <div class="settings-field-row">
+                            <label>Username</label>
+                            <input type="text" id="settings-username" disabled>
+                        </div>
+                        <div class="settings-field-row">
+                            <label>Email</label>
+                            <input type="email" id="settings-email" disabled>
+                        </div>
+                        <div class="settings-field-row">
+                            <label>Phone Number</label>
+                            <input type="tel" id="settings-phone" placeholder="Add a phone number">
+                            <span class="settings-field-note">Saved on this device for now — synced phone numbers arrive with a future backend update.</span>
+                        </div>
+                        <div class="settings-field-row">
+                            <label>Status</label>
+                            <select id="settings-status-select" onchange="setProfileStatus(this.value)">
+                                <option value="online">🟢 Online</option>
+                                <option value="offline">⚫ Offline (vigilant)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- DATA & PRIVACY -->
+                    <div class="settings-panel" id="settings-panel-privacy">
+                        <h3>Data &amp; Privacy</h3>
+                        <p class="settings-panel-sub">Control what ComCon stores and who can see it.</p>
+                        <p class="settings-agreement-text">By using ComCon you agree to be respectful to other members. Full terms will be published once the platform goes live.</p>
+                        <div class="settings-stub-note">Data export and account deletion tools are planned but not built yet — for now, reach out directly if you need your data removed.</div>
+                    </div>
+
+                    <!-- MESSAGING PERMISSIONS -->
+                    <div class="settings-panel" id="settings-panel-messaging">
+                        <h3>Messaging Permissions</h3>
+                        <p class="settings-panel-sub">Who can reach you directly.</p>
+                        <div class="settings-field-row">
+                            <label>Direct messages from</label>
+                            <select id="settings-dm-permission">
+                                <option value="everyone">Everyone</option>
+                                <option value="friends">Friends only</option>
+                                <option value="none">No one</option>
+                            </select>
+                        </div>
+                        <div class="settings-stub-note">This preference is saved locally for now — enforcing it server-side is on the roadmap.</div>
+                    </div>
+
+                    <!-- NOTIFICATIONS -->
+                    <div class="settings-panel" id="settings-panel-notifications">
+                        <h3>Notifications</h3>
+                        <p class="settings-panel-sub">What ComCon alerts you about.</p>
+                        <label class="settings-toggle-row"><span>New messages</span><input type="checkbox" checked></label>
+                        <label class="settings-toggle-row"><span>Slot updates</span><input type="checkbox" checked></label>
+                        <label class="settings-toggle-row"><span>Community announcements</span><input type="checkbox"></label>
+                    </div>
+
+                    <!-- PREMIUM / COMCON+ -->
+                    <div class="settings-panel" id="settings-panel-premium">
+                        <h3>ComCon+</h3>
+                        <p class="settings-panel-sub">Optional perks for supporters.</p>
+                        <div class="premium-locked-panel">
+                            <div class="lock-icon">✨</div>
+                            <div><strong>ComCon+ is coming soon</strong></div>
+                            <p class="settings-field-note">Custom badges, extra avatar items, and other perks — nothing to buy yet.</p>
+                        </div>
+                    </div>
+
+                    <!-- APPEARANCE -->
+                    <div class="settings-panel" id="settings-panel-appearance">
+                        <h3>Appearance</h3>
+                        <p class="settings-panel-sub">Pick a look for the app.</p>
+                        <div class="theme-toggle-row">
+                            <button type="button" class="theme-option" id="theme-option-light" onclick="setTheme('light')">☀️ Light</button>
+                            <button type="button" class="theme-option" id="theme-option-dark" onclick="setTheme('dark')">🌙 Dark</button>
+                        </div>
+                    </div>
+
+                    <!-- ACCESSIBILITY -->
+                    <div class="settings-panel" id="settings-panel-accessibility">
+                        <h3>Accessibility</h3>
+                        <p class="settings-panel-sub">Make ComCon easier to use.</p>
+                        <label class="settings-toggle-row"><span>Reduce motion</span><input type="checkbox" id="settings-reduce-motion" onchange="toggleReduceMotion(this.checked)"></label>
+                        <div class="settings-stub-note">More accessibility options (text size, contrast) are coming soon.</div>
+                    </div>
+
+                    <!-- SYSTEM -->
+                    <div class="settings-panel" id="settings-panel-system">
+                        <h3>System</h3>
+                        <p class="settings-panel-sub">App-level behavior.</p>
+                        <div class="settings-stub-note">System-level settings (startup behavior, hardware acceleration) apply once ComCon has a desktop app — not applicable in the browser yet.</div>
+                    </div>
+
+                    <!-- LANGUAGE & TIME -->
+                    <div class="settings-panel" id="settings-panel-language">
+                        <h3>Language &amp; Time</h3>
+                        <p class="settings-panel-sub">Choose how ComCon displays dates and language.</p>
+                        <div class="settings-field-row">
+                            <label>Language</label>
+                            <select id="settings-language">
+                                <option value="en">English</option>
+                                <option value="hi">हिंदी (Hindi)</option>
+                                <option value="te">తెలుగు (Telugu)</option>
+                                <option value="ta">தமிழ் (Tamil)</option>
+                                <option value="it">Italiano</option>
+                            </select>
+                        </div>
+                        <div class="settings-stub-note">Only English is fully translated right now — other languages are on the roadmap.</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEMBERS MODAL — everyone can view; owner-only controls render conditionally -->
+    <div id="members-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3>👥 Members</h3>
+                <button class="action-sm-btn" onclick="closeMembersModal()">✕</button>
+            </div>
+            <div id="members-list"><!-- rendered by renderMembers() --></div>
+
+            <div id="supreme-leader-controls" class="settings-section hidden">
+                <h4>Supreme Leader Controls</h4>
+                <p class="shop-desc">Only you can see this — you created this community.</p>
+                <button class="buy-avatar-btn" onclick="promptAssignRole()">🎖 Promote a Member to Commandor</button>
+                <button class="danger-btn" onclick="deleteCurrentCommunity()">🗑 Delete Community</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HAIL OVERLAY — plays after a community is created -->
+    <div id="hail-overlay" class="hail-overlay hidden">
+        <div class="hail-content">
+            <div class="hail-sparkle s1">✦</div>
+            <div class="hail-sparkle s2">✧</div>
+            <div class="hail-sparkle s3">✦</div>
+            <svg id="hail-character" class="hail-character" viewBox="0 0 220 240" xmlns="http://www.w3.org/2000/svg">
+                <!-- static base: legs / robe hem -->
+                <path d="M78 240 L78 196 Q78 176 110 176 Q142 176 142 196 L142 240 Z" fill="#4c1d95"/>
+                <ellipse cx="92" cy="236" rx="12" ry="6" fill="#1e1b4b"/>
+                <ellipse cx="128" cy="236" rx="12" ry="6" fill="#1e1b4b"/>
+
+                <!-- pivoting group: torso, arms, head -->
+                <g id="hail-torso">
+                    <!-- sleeves / arms folded in a bow -->
+                    <path d="M82 155 Q64 172 92 190 Q100 182 94 165 Z" fill="#7c3aed"/>
+                    <path d="M138 155 Q156 172 128 190 Q120 182 126 165 Z" fill="#7c3aed"/>
+                    <!-- hands together -->
+                    <circle cx="110" cy="186" r="7" fill="#fcd9b8"/>
+                    <!-- torso / robe -->
+                    <path d="M80 178 Q78 128 110 124 Q142 128 140 178 Z" fill="#6d28d9"/>
+                    <!-- gold sash -->
+                    <path d="M92 130 L100 178 L108 178 L101 129 Z" fill="#fbbf24"/>
+                    <!-- head -->
+                    <circle cx="110" cy="98" r="34" fill="#fcd9b8"/>
+                    <!-- blush -->
+                    <ellipse cx="90" cy="106" rx="5" ry="3" fill="#fca5a5" opacity="0.6"/>
+                    <ellipse cx="130" cy="106" rx="5" ry="3" fill="#fca5a5" opacity="0.6"/>
+                    <!-- closed, content eyes -->
+                    <path d="M92 98 Q97 103 102 98" stroke="#1e1b4b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                    <path d="M118 98 Q123 103 128 98" stroke="#1e1b4b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                    <!-- small smile -->
+                    <path d="M102 112 Q110 117 118 112" stroke="#1e1b4b" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <!-- anime hair -->
+                    <path d="M74 96 Q64 46 110 40 Q156 46 146 96 Q152 70 140 50 Q124 30 110 32 Q96 30 80 50 Q68 70 74 96 Z" fill="#1e1b4b"/>
+                    <path d="M72 66 Q60 82 70 100 Q66 84 76 68 Z" fill="#1e1b4b"/>
+                    <path d="M148 66 Q160 82 150 100 Q154 84 144 68 Z" fill="#1e1b4b"/>
+                    <!-- gold hair pin -->
+                    <path d="M138 58 L144 50 L150 58 L144 66 Z" fill="#fbbf24"/>
+                </g>
+            </svg>
+            <p class="hail-text" id="hail-text">Hail the Supreme Leader</p>
+            <p class="hail-subtext" id="hail-subtext"></p>
+        </div>
+    </div>
+
+    <!-- COMI — AI BUDDY WIDGET -->
+    <div id="ai-buddy-widget" class="ai-buddy-widget">
+        <button id="buddy-toggle" class="buddy-toggle" title="Ask Comi" onclick="toggleBuddy()">
+            <svg viewBox="0 0 64 64" class="buddy-face" aria-hidden="true">
+                <defs>
+                    <linearGradient id="buddyGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#a5b4fc"/>
+                        <stop offset="100%" stop-color="#6366F1"/>
+                    </linearGradient>
+                </defs>
+                <path d="M32 4c15 0 26 11 26 26 0 12-8 21-18 24-2 .6-3 2-3 4v2a2 2 0 0 1-4 0v-2c0-2-1-3.4-3-4C20 51 6 42 6 30 6 15 17 4 32 4z" fill="url(#buddyGrad)"/>
+                <circle class="eye eye-l" cx="24" cy="28" r="3.4" fill="#0f172a"/>
+                <circle class="eye eye-r" cx="40" cy="28" r="3.4" fill="#0f172a"/>
+                <path class="mouth" d="M24 37c3 3 13 3 16 0" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="buddy-ping" id="buddy-ping"></span>
+        </button>
+
+        <div id="buddy-panel" class="buddy-panel hidden">
+            <div class="buddy-panel-header">
+                <svg viewBox="0 0 64 64" class="buddy-face small" aria-hidden="true">
+                    <path d="M32 4c15 0 26 11 26 26 0 12-8 21-18 24-2 .6-3 2-3 4v2a2 2 0 0 1-4 0v-2c0-2-1-3.4-3-4C20 51 6 42 6 30 6 15 17 4 32 4z" fill="url(#buddyGrad)"/>
+                    <circle class="eye eye-l" cx="24" cy="28" r="3.4" fill="#0f172a"/>
+                    <circle class="eye eye-r" cx="40" cy="28" r="3.4" fill="#0f172a"/>
+                    <path class="mouth" d="M24 37c3 3 13 3 16 0" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="buddy-heading">
+                    <div class="buddy-name">Comi</div>
+                    <div class="buddy-status">Try: <code>find gamers</code>, <code>report @alex</code></div>
+                </div>
+                <button class="buddy-close" onclick="toggleBuddy(false)" aria-label="Close">✕</button>
+            </div>
+
+            <div class="buddy-messages" id="buddy-messages">
+                <div class="buddy-msg bot">
+                    <div class="buddy-bubble">Hey, I'm Comi 👋 Ask me to find a community, or give me a command like <code>report @name</code> or <code>i like @name</code>.</div>
+                </div>
+            </div>
+
+            <form class="buddy-input-row" id="buddy-form">
+                <input type="text" id="buddy-input" placeholder="Type a message or command…" autocomplete="off">
+                <button type="submit" class="buddy-send" aria-label="Send">➤</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

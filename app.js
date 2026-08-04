@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://comcon-backend.onrender.com';
+const API_BASE_URL = 'https://comcon-backend.onrender.com/api';
 
 // Guard: no real token, no app. This replaces the old "Skip to the app"
 // loophole where index.html could be opened directly with no login at all.
